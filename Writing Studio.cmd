@@ -1,1 +1,0 @@
-@echo off\r\nsetlocal\r\nset "HOME_DIR=%~dp0"\r\nif not exist "%HOME_DIR%runtime\python\pythonw.exe" (\r\n  echo Bundled Python not found. See README.md for how to run from source.\r\n  pause\r\n  exit /b 1\r\n)\r\nstart "" "%HOME_DIR%runtime\python\pythonw.exe" -E -s -B "%HOME_DIR%app.pyw" %*\r\n

@@ -6,16 +6,16 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from apps.capture.store import (
+from writing_studio.captures import (
     add_capture, attach_capture, load_captures, set_capture_deleted, update_capture,
 )
-from apps.writing.store import Store, draft, encode, new_workspace, record, snapshot, validate
+from writing_studio.store import Store, draft, encode, new_workspace, record, snapshot, validate
 
 
 class QuickCaptureTests(unittest.TestCase):
     def setUp(self):
         tests = Path(__file__).resolve().parent
-        parent = self.enterContext(TemporaryDirectory(prefix='hos-capture-tests-', dir=tests))
+        parent = self.enterContext(TemporaryDirectory(prefix='writing-capture-tests-', dir=tests))
         self.parent = Path(parent).resolve()
         self.enterContext(patch('socket.create_connection', side_effect=AssertionError('Network is disabled')))
         self.enterContext(patch('socket.getaddrinfo', side_effect=AssertionError('Network is disabled')))

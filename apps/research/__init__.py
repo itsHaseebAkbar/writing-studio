@@ -1,1 +1,0 @@
-"""Local Research Desk module."""

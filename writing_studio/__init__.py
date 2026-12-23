@@ -1,0 +1,1 @@
+"""Writing Studio desktop application."""

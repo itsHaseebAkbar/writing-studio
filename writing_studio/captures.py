@@ -106,7 +106,7 @@ def capture_lock(root):
 
 
 def _mutate_captures(root, change):
-    from apps.writing.store import JOURNAL, atomic_write, encode
+    from writing_studio.store import JOURNAL, atomic_write, encode
 
     with capture_lock(root):
         try:
@@ -132,7 +132,7 @@ def _find_capture(rows, capture_id):
 
 
 def add_capture(root, title, url='', notes=''):
-    from apps.writing.store import now
+    from writing_studio.store import now
 
     title, url, notes = _content(title, url, notes)
     row = dict(id=str(uuid4()), title=title, url=url, notes=notes, createdAt=now())

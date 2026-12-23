@@ -1,6 +1,7 @@
-"""Portfolio typography and colors for all H OS modules."""
+"""Writing Studio typography and colors."""
 import atexit
 import os
+import sys
 from pathlib import Path
 
 BG='#000000'
@@ -35,7 +36,8 @@ def load_fonts():
     add.restype=ctypes.c_int
     remove.restype=wintypes.BOOL
     private=0x10
-    directory=Path(__file__).resolve().parents[1]/'assets'/'fonts'
+    base=Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parents[1]))
+    directory=base/'assets'/'fonts'
     for file in sorted(directory.glob('*.ttf')):
         if add(str(file),private,None)>0:
             _loaded.append(str(file))

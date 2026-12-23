@@ -3,8 +3,8 @@ import html
 import re
 import tkinter as tk
 from tkinter import font, ttk
-from hos.theme import BODY, DISPLAY, MONO, SELECT
-from hos.shell import BG, SURFACE, FIELD, INK, MUTED, BORDER, ACCENT, caption, button, focus_surface
+from writing_studio.theme import BODY, DISPLAY, MONO, SELECT
+from writing_studio.ui import BG, SURFACE, FIELD, INK, MUTED, BORDER, ACCENT, caption, button, focus_surface
 
 INLINE=('bold','italic','underline')
 ALIGN=('center','right','justify')
@@ -204,11 +204,11 @@ class ScriptEditor(tk.Frame):
     def modified(self,_):
         if not self.text.edit_modified():return
         self.text.edit_modified(False)
-        if self.pending is not None and self.text.compare('hos_typing','<','insert'):
+        if self.pending is not None and self.text.compare('writing_typing','<','insert'):
             for k in INLINE:
-                if k in self.pending:self.text.tag_add(k,'hos_typing','insert')
-                else:self.text.tag_remove(k,'hos_typing','insert')
-            self.text.mark_set('hos_typing','insert')
+                if k in self.pending:self.text.tag_add(k,'writing_typing','insert')
+                else:self.text.tag_remove(k,'writing_typing','insert')
+            self.text.mark_set('writing_typing','insert')
         self.commit()
 
     def toggle(self,k):
@@ -221,7 +221,7 @@ class ScriptEditor(tk.Frame):
         else:
             if self.pending is None:self.pending=set(self.text.tag_names('insert')) & set(INLINE)
             self.pending.symmetric_difference_update({k})
-            self.text.mark_set('hos_typing','insert');self.text.mark_gravity('hos_typing','left')
+            self.text.mark_set('writing_typing','insert');self.text.mark_gravity('writing_typing','left')
             self.notice.config(text='Typing style: '+(', '.join(sorted(self.pending)) or 'regular'))
         self.text.focus_set()
 

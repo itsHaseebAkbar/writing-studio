@@ -1,4 +1,4 @@
-"""H OS vector-style icons, rasterized with the standard library."""
+"""Writing Studio vector-style icons, rasterized with the standard library."""
 from functools import lru_cache
 import base64
 import struct
@@ -19,7 +19,6 @@ STROKES = {
  'numbers': [[(3,5),(5,3),(5,8)],[(3,12),(5,10),(7,12),(3,16),(7,16)],[(11,5),(20,5)],[(11,13),(20,13)],[(11,20),(20,20)]],
  'clear': [[(4,14),(13,5),(20,12),(12,20),(10,20),(4,14)],[(9,9),(16,16)],[(12,20),(21,20)]],
 
- 'brand': [[(7,6),(7,18)],[(17,6),(17,18)],[(7,12),(17,12)]],
  'home': [[(3,10),(12,3),(21,10)],[(5,9),(5,20),(10,20),(10,14),(14,14),(14,20),(19,20),(19,9)]],
  'back': [[(20,12),(4,12)],[(11,5),(4,12),(11,19)]],
  'forward': [[(4,12),(20,12)],[(13,5),(20,12),(13,19)]],
@@ -54,7 +53,7 @@ def png(key,size,color='#F2F0E8'):
     paths=STROKES.get(key,STROKES['episode'])
     seg=[(a,b) for p in paths for a,b in zip(p,p[1:])]
     fg=tuple(bytes.fromhex(color.strip('#')))
-    mark=key=='brand'
+    mark=False
     background=tuple(bytes.fromhex(SELECT[1:]))
     threshold=(1.37 if mark else .89)**2
     rows=[]
@@ -78,8 +77,8 @@ def png(key,size,color='#F2F0E8'):
 
 def bitmap(widget,key,size=17,color='#F2F0E8'):
     root=widget.winfo_toplevel()
-    images=getattr(root,'_hos_icons',None)
-    if images is None: images=root._hos_icons={}
+    images=getattr(root,'_writing_icons',None)
+    if images is None: images=root._writing_icons={}
     token=key,size,color
     if token not in images:
         images[token]=tk.PhotoImage(master=root,data=base64.b64encode(png(key,size,color)),format='png')
@@ -89,7 +88,7 @@ def mark(parent,key,size=26,bg=SURFACE,color=ACCENT):
     if key=='forward' and color==ACCENT:color=MUTED
     image=bitmap(parent,key,size,color)
     label=tk.Label(parent,image=image,bg=bg,bd=0,highlightthickness=0,padx=0,pady=0)
-    if key=='forward':label._hos_hover_image=bitmap(parent,key,size,ACCENT)
+    if key=='forward':label._writing_hover_image=bitmap(parent,key,size,ACCENT)
     return label
 
 def tooltip(widget,label):
@@ -120,7 +119,7 @@ def tooltip(widget,label):
 
 def windows_icon():
     sizes=(16,24,32,48,64,128)
-    blobs=[png('brand',s,ACCENT) for s in sizes]
+    blobs=[png('writing',s,ACCENT) for s in sizes]
     idx=[]
     offset=6+16*len(sizes)
     for size,blob in zip(sizes,blobs):

@@ -7,9 +7,9 @@ import tkinter as tk
 import unittest
 from unittest.mock import patch
 
-from apps.capture.store import add_capture
-from apps.research.store import new_board, save_board
-from apps.writing.store import Store
+from writing_studio.captures import add_capture
+from writing_studio.research import new_board, save_board
+from writing_studio.store import Store
 
 TESTS = Path(__file__).resolve().parent
 PROJECT = TESTS.parent
@@ -17,10 +17,23 @@ ENTRY = run_path(str(PROJECT / 'app.pyw'))
 
 
 class StandaloneTests(unittest.TestCase):
-    def test_default_is_repository_storage_not_hos(self):
+    def test_default_is_repository_storage(self):
         self.assertEqual(ENTRY['DEFAULT_WORKSPACE'], PROJECT / 'storage')
-        self.assertFalse((PROJECT / 'apps' / 'capture' / 'app.py').exists())
-        self.assertFalse((PROJECT / 'apps' / 'research' / 'app.py').exists())
+        self.assertFalse((PROJECT / 'apps').exists())
+        self.assertFalse((PROJECT / 'hos').exists())
+        self.assertTrue((PROJECT / 'writing_studio' / 'editor.py').is_file())
+
+    def test_smoke_cli_uses_only_a_fresh_explicit_workspace(self):
+        with TemporaryDirectory(dir=TESTS, prefix='.writing-studio-fixtures-') as folder:
+            workspace = Path(folder).resolve()
+            self.assertTrue(workspace.is_relative_to(TESTS))
+            self.assertEqual(ENTRY['main'](['--smoke-test', '--workspace', str(workspace)]), 0)
+            library = workspace / 'writing-studio'
+            before = (library / 'master.json').read_bytes()
+            with closing(Store(library)) as disk:
+                self.assertEqual(disk.load()['documents'][0]['body'], 'Synthetic writing fixture.')
+            self.assertEqual(ENTRY['main'](['--smoke-test', '--workspace', str(workspace)]), 2)
+            self.assertEqual((library / 'master.json').read_bytes(), before)
 
     def test_native_launch_edit_save_and_restore_with_companion_records(self):
         with TemporaryDirectory(dir=TESTS, prefix='.writing-studio-fixtures-') as folder:
@@ -37,7 +50,7 @@ class StandaloneTests(unittest.TestCase):
                 self.assertEqual(view.route[0], 'desk')
                 self.assertEqual(view.store.root, library)
                 self.assertFalse(view.data['series'])
-                with patch('apps.writing.app.simpledialog.askstring',
+                with patch('writing_studio.editor.simpledialog.askstring',
                            side_effect=('Fixture project', 'Fixture season', 'Fixture episode')):
                     view.put('project')
                     project, _, _ = view.get()

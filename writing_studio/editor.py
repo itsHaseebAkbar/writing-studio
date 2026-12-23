@@ -8,12 +8,12 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, simpledialog
 from .rich import ScriptEditor, html_document, open_preview, reference_context
 from .store import Store, record, draft, now, encode, validate, voice, script, snapshot, atomic_write
-from apps.capture.store import attach_capture, capture_lock, load_captures
-from apps.research.store import attach_research_sources, load_boards, research_lock, linked_research_source_ids, source_origin_id
-from hos.icons import mark
+from writing_studio.captures import attach_capture, capture_lock, load_captures
+from writing_studio.research import attach_research_sources, load_boards, research_lock, linked_research_source_ids, source_origin_id
+from writing_studio.icons import mark
 from .workflow import STAGES, ACTIVE, SOURCE_TYPES, CHECKS, stage, public_url, live_documents, search_documents, import_dark_files
-from hos.theme import BODY, MONO, SELECT, INPUT_BORDER
-from hos.shell import AppSpec, BG, SURFACE, FIELD, BORDER, INK, MUTED, ACCENT, caption, button, clickable_card, create_control, popup_menu, hover_rows, focus_surface
+from writing_studio.theme import BODY, MONO, SELECT, INPUT_BORDER
+from writing_studio.ui import BG, SURFACE, FIELD, BORDER, INK, MUTED, ACCENT, caption, button, clickable_card, create_control, popup_menu, hover_rows, focus_surface
 
 def name(row):
     return row['title'].strip() or 'Untitled'
@@ -53,7 +53,7 @@ class Studio(tk.Frame):
         self.dirty=False
         self.problem=''
         self.new_run=True
-        self.after(1000,self.tick)
+        self._save_timer=self.after(1000,self.tick)
         self.render()
 
     def groups(self):
@@ -95,7 +95,7 @@ class Studio(tk.Frame):
 
     def tick(self):
         self.save()
-        self.after(1000,self.tick)
+        self._save_timer=self.after(1000,self.tick)
 
     def can_close(self):
         if self.save():return True
@@ -103,6 +103,9 @@ class Studio(tk.Frame):
         return False
 
     def on_close(self):
+        if self._save_timer is not None:
+            self.after_cancel(self._save_timer)
+            self._save_timer=None
         self.store.close()
 
     def put(self,kind,group=None,season=None):
@@ -547,7 +550,7 @@ class Studio(tk.Frame):
         def change_body(value,formatting):
             if 'scenes' in d:
                 if value==script(d) and formatting==d.get('formatting',{}):return
-                snapshot(d,'Before switching to H OS continuous editor');d.pop('scenes')
+                snapshot(d,'Before switching to continuous editor');d.pop('scenes')
             if value!=d['body'] or formatting!=d.get('formatting',{}):
                 d['body']=value;d['formatting']=formatting;self.change(d)
             measure();refresh()
@@ -886,5 +889,3 @@ class Studio(tk.Frame):
         button(bar,'Save version',add).pack(side='left')
         button(bar,'Compare',compare,text_only=True).pack(side='left',padx=4)
         button(bar,'Restore',restore).pack(side='left')
-
-APP=AppSpec('writing-studio','Writing Studio','Projects, outlines, scripts, and source notes.','WS',Studio,icon='writing')

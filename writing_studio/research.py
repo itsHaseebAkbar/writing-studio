@@ -8,7 +8,7 @@ import re
 from urllib.parse import urlsplit
 from uuid import uuid4
 
-from apps.capture.store import validate_capture_id
+from writing_studio.captures import validate_capture_id
 
 RESEARCH = 'research.json'
 RELATIONS = ('Supports', 'Challenges', 'Adds context')
@@ -210,7 +210,7 @@ def research_lock(root):
 
 def save_board(root, board, *, expected=_UNCHANGED_CHECK_DISABLED):
     """Upsert; optionally compare a previous snapshot under the save lock."""
-    from apps.writing.store import JOURNAL, atomic_write, encode
+    from writing_studio.store import JOURNAL, atomic_write, encode
 
     saved = copy.deepcopy(validate_board(board))
     key = saved['id'].casefold()

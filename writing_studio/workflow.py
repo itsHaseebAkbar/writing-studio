@@ -61,6 +61,7 @@ def import_dark_files(raw):
             raise ValueError('Invalid Dark Files '+key+' list.')
         return values
     def identity(*parts):
+        # Legacy deterministic ID namespace retained to avoid duplicate imports.
         return str(uuid5(NAMESPACE_URL, 'hos:dark-files:'+json.dumps(parts,ensure_ascii=True)))
     projects, documents, ideas = [], [], []
     series_ids = {}

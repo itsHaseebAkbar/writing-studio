@@ -1,26 +1,15 @@
 from dataclasses import dataclass
-from importlib import import_module
 from pathlib import Path
 import tkinter as tk
-from tkinter import ttk, messagebox
-from .icons import bitmap, mark, tooltip
+from tkinter import ttk
+from .icons import bitmap, tooltip
 from .theme import (BG, SURFACE, FIELD, BORDER, INK, MUTED, ACCENT, SELECT, DISABLED, PRESSED,
                     WARNING, DISPLAY, BODY, MONO, load_fonts, HOVER, SCROLL, INPUT_BORDER)
-
-@dataclass(frozen=True)
-class AppSpec:
-    id: str
-    title: str
-    subtitle: str
-    monogram: str
-    factory: object
-    icon: str = 'episode'
 
 @dataclass
 class Context:
     data: Path
     status: object
-    home: object
 
 def caption(parent,text,size=11,fg=MUTED,bg=BG,bold=False,*,family=None,**kwargs):
     face=family or (DISPLAY if size>=14 else BODY)
@@ -78,7 +67,7 @@ def clickable_card(tile,action):
             return
         w.config(cursor='hand2')
         if isinstance(w,tk.Label) and w.cget('text') and w.cget('fg')==INK:accents.append((w,'fg',INK,ACCENT))
-        if hasattr(w,'_hos_hover_image'):accents.append((w,'image',w.cget('image'),w._hos_hover_image))
+        if hasattr(w,'_writing_hover_image'):accents.append((w,'image',w.cget('image'),w._writing_hover_image))
         w.bind('<ButtonRelease-1>',open_card,add='+')
         w.bind('<Enter>',enter,add='+')
         w.bind('<Leave>',leave,add='+')
@@ -174,7 +163,7 @@ def configure(root):
 def hover_rows(table):
     """Highlight the pointed row without changing its keyboard selection."""
     hovered=None
-    tag='hos-hover'
+    tag='writing-hover'
     table.tag_configure(tag,background=HOVER)
     def update(row):
         nonlocal hovered
@@ -196,108 +185,3 @@ def hover_rows(table):
 def focus_surface(entry,frame,base=INPUT_BORDER):
     entry.bind('<FocusIn>',lambda _:frame.configure(highlightbackground=INK),add='+')
     entry.bind('<FocusOut>',lambda _:frame.configure(highlightbackground=base),add='+')
-
-class Shell:
-    def __init__(self,root,base,modules):
-        self.root=root
-        self.base=base
-        self.apps={}
-        self.views={}
-        self.active=None
-        self.navigation=[None]
-        self.cursor=0
-        root.title('H OS')
-        root.iconphoto(True,bitmap(root,'brand',48,ACCENT),bitmap(root,'brand',24,ACCENT))
-        root.configure(bg=BG)
-        root.geometry('1150x760')
-        root.minsize(780,540)
-        configure(root)
-        top=tk.Frame(root,bg=SURFACE,padx=18,pady=10)
-        top.pack(fill='x')
-        mark(top,'brand',32).pack(side='left',padx=(0,15))
-        button(top,'Home',lambda:self.go(None)).pack(side='left',padx=3)
-        self.back=button(top,'Back',lambda:self.move(-1));self.back.pack(side='left',padx=3)
-        self.forward=button(top,'Forward',lambda:self.move(1));self.forward.pack(side='left',padx=3)
-        self.location=caption(top,'Apps',11,MUTED,SURFACE,family=MONO);self.location.pack(side='right')
-        self.body=tk.Frame(root,bg=BG);self.body.pack(fill='both',expand=True)
-        self.status_line=caption(root,'Local workspace',9,MUTED,SURFACE,family=MONO,anchor='w',padx=18,pady=7)
-        self.status_line.pack(fill='x',side='bottom')
-        for name in modules:
-            self.register(import_module(name).APP)
-        self.launcher=tk.Frame(self.body,bg=BG,padx=35,pady=32)
-        root.protocol('WM_DELETE_WINDOW',self.close)
-        self.launcher_view()
-        self.show()
-
-    def register(self,spec):
-        if not spec.id or not spec.id.isascii() or not spec.id.replace('-','').isalnum() or spec.id in self.apps:
-            raise ValueError('Invalid or duplicate H OS app ID.')
-        self.apps[spec.id]=spec
-
-    def set_status(self,text,error=False):
-        self.status_line.config(text=text,fg=WARNING if error else MUTED)
-
-    def launcher_view(self):
-        hero=tk.Frame(self.launcher,bg=SURFACE,padx=23,pady=19,highlightthickness=1,highlightbackground=BORDER)
-        hero.pack(fill='x',pady=(0,18))
-        caption(hero,'Apps',34,INK,SURFACE,True).pack(anchor='w')
-        caption(hero,'Local workspace',11,MUTED,SURFACE).pack(anchor='w')
-        grid=tk.Frame(self.launcher,bg=BG);grid.pack(fill='x')
-        for col in range(3):grid.grid_columnconfigure(col,weight=1,uniform='apps')
-        for index,spec in enumerate(self.apps.values()):
-            tile=tk.Frame(grid,bg=SURFACE,padx=19,pady=17,highlightthickness=1,highlightbackground=BORDER)
-            tile.grid(row=index//3,column=index%3,sticky='nsew',padx=(0,12),pady=(0,12))
-            tile_top=tk.Frame(tile,bg=SURFACE);tile_top.pack(fill='x')
-            mark(tile_top,spec.icon,32).pack(side='left')
-            mark(tile_top,'forward',18).pack(side='right')
-            caption(tile,spec.title,18,INK,SURFACE,True).pack(anchor='w',pady=(6,4))
-            caption(tile,spec.subtitle,10,MUTED,SURFACE,wraplength=230,justify='left').pack(anchor='w',pady=(0,12))
-            clickable_card(tile,lambda app=spec.id:self.go(app))
-
-    def go(self,app):
-        if app==self.active:return
-        if not self.open_view(app):return
-        self.navigation=self.navigation[:self.cursor+1]+[app]
-        self.cursor+=1
-        self.show()
-
-    def move(self,direction):
-        n=self.cursor+direction
-        if 0<=n<len(self.navigation) and self.open_view(self.navigation[n]):
-            self.cursor=n
-            self.show()
-
-    def open_view(self,app):
-        if app is None or app in self.views:return True
-        spec=self.apps[app]
-        try:
-            self.views[app]=spec.factory(self.body,Context(self.base/'storage'/spec.id,lambda text,error=False: self.set_status(text,error) if self.active==app else None,lambda:self.go(None)))
-            return True
-        except Exception as exc:
-            messagebox.showerror('Could not open '+spec.title,str(exc),parent=self.root)
-            return False
-
-    def show(self):
-        self.launcher.pack_forget()
-        for view in self.views.values():view.pack_forget()
-        self.active=self.navigation[self.cursor]
-        self.back.config(state='normal' if self.cursor else 'disabled')
-        self.forward.config(state='normal' if self.cursor<len(self.navigation)-1 else 'disabled')
-        self.location.config(text='Apps' if self.active is None else self.apps[self.active].title)
-        if self.active is None:
-            self.launcher.pack(fill='both',expand=True)
-            self.set_status('Local workspace')
-        else:
-            view=self.views[self.active]
-            view.pack(fill='both',expand=True)
-            status=getattr(view,'show_status',None)
-            if status:status()
-
-    def close(self):
-        for view in self.views.values():
-            can_close=getattr(view,'can_close',None)
-            if can_close and not can_close():return
-        for view in self.views.values():
-            on_close=getattr(view,'on_close',None)
-            if on_close:on_close()
-        self.root.destroy()
