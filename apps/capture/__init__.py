@@ -1,0 +1,1 @@
+"""Local Quick Capture module."""

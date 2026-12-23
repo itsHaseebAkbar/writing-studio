@@ -1,0 +1,8 @@
+/runtime/
+/storage/
+__pycache__/
+*.py[cod]
+*.writing-studio.json
+/tests/.writing-studio-fixtures-*/
+/tests/hos-capture-tests-*/
+/tests/hos-research-tests-*/
