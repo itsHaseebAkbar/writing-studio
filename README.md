@@ -53,9 +53,11 @@ Choose a private data directory, not a repository root. Without this option, eac
 Run **py -3.13 -B -m unittest discover -s tests** on Windows with a working Tk environment. For bug reports, include Windows and Python versions, reproduction steps, expected behavior, and the error message. A small synthetic project is more useful than a real manuscript. Please do not attach private drafts, backups, or research records to public issues. For changes, open an issue first if the proposed change affects data storage, backup formats, or shared workspaces.
 
 
-## License and credit
+## License
 
-Original concept by **Haseeb Akbar**. The original application code is licensed under the [MIT License](LICENSE): keep the copyright and permission notices with copies or substantial portions. A link back to this project is appreciated, not required. Third-party fonts retain the separate notices in **assets/fonts/**.
+Original application code and documentation are available under the [MIT No Attribution License (MIT-0)](LICENSE). Anyone may use, copy, modify, distribute, or sell the original code without asking permission or providing attribution. Created by Haseeb Akbar.
+
+Bundled fonts remain under their own licenses; see [assets/fonts](assets/fonts).
 
 ### Rebuild the executable (developers only)
 
